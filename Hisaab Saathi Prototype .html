@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hisaab Saathi | Your Business, Your Voice, Your Smart Partner</title>
+<style>
+:root{--green:#176b4d;--dark:#103d30;--mint:#e9f6ef;--bg:#f5f8f6;--ink:#18352b;--muted:#718078;--line:#e2ebe5;--red:#c64b4b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,var(--dark),#1b7855);color:white;padding:24px max(18px,calc((100% - 1100px)/2))}
+.brand{font-size:25px;font-weight:800;letter-spacing:-.5px}.tag{opacity:.9;margin-top:5px;font-size:14px}
+.wrap{max-width:1100px;margin:22px auto;padding:0 16px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.pill{background:#dff3e7;color:#176b4d;border-radius:30px;padding:7px 12px;font-size:12px;font-weight:700}
+h2{font-size:19px;margin:24px 0 12px}h3{font-size:15px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 4px 14px #143c2610}
+.metric-label{color:var(--muted);font-size:12px}.metric{font-size:25px;font-weight:800;margin-top:8px}.green{color:var(--green)}.red{color:var(--red)}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.action{border:1px solid var(--line);background:white;border-radius:14px;padding:16px;text-align:left;cursor:pointer;font-weight:700;color:var(--ink)}.action span{display:block;font-size:23px;margin-bottom:8px}
+.columns{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}.row:last-child{border:0}
+button,.btn{border:0;border-radius:10px;padding:11px 14px;background:var(--green);color:white;font-weight:700;cursor:pointer}.btn.secondary{background:var(--mint);color:var(--green)}.btn.danger{background:#faeaea;color:var(--red)}
+input,select{width:100%;padding:11px;border:1px solid #d6e2da;border-radius:9px;margin:6px 0 12px;font:inherit;background:white}
+label{font-size:12px;color:var(--muted);font-weight:700}.formrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.modal{display:none;position:fixed;inset:0;background:#102c2380;align-items:center;justify-content:center;padding:16px;z-index:5}.modal.show{display:flex}.dialog{background:white;border-radius:18px;padding:22px;width:min(440px,100%);max-height:90vh;overflow:auto}.dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.close{background:#eef4f0;color:#345448;padding:7px 11px}
+.small{font-size:12px;color:var(--muted);line-height:1.5}.empty{color:var(--muted);font-size:13px;padding:12px 0}
+footer{text-align:center;padding:28px 16px;color:var(--muted);font-size:12px}
+@media(max-width:720px){.grid{grid-template-columns:repeat(2,1fr)}.actions{grid-template-columns:repeat(2,1fr)}.columns{grid-template-columns:1fr}.metric{font-size:22px}}
+</style>
+</head>
+<body>
+<header><div class="brand">🌿 Hisaab Saathi</div><div class="tag">Your Business, Your Voice, Your Smart Partner.</div></header>
+<main class="wrap">
+  <div class="top"><div><h2 style="margin:0">Business Overview</h2><div class="small">A simple digital hisaab book for your shop.</div></div><span class="pill">DEMO PROTOTYPE · Sample data</span></div>
+  <section class="grid" style="margin-top:16px">
+    <div class="card"><div class="metric-label">Today's income</div><div class="metric green" id="income">₹0</div></div>
+    <div class="card"><div class="metric-label">Today's expenses</div><div class="metric red" id="expenses">₹0</div></div>
+    <div class="card"><div class="metric-label">Customer udhaar</div><div class="metric" id="udhaarTotal">₹0</div></div>
+    <div class="card"><div class="metric-label">Estimated balance</div><div class="metric green" id="balance">₹0</div></div>
+  </section>
+  <h2>Quick actions</h2>
+  <section class="actions">
+    <button class="action" onclick="openModal('transaction','income')"><span>＋</span>Add income</button>
+    <button class="action" onclick="openModal('transaction','expense')"><span>↘</span>Add expense</button>
+    <button class="action" onclick="openModal('credit')"><span>👤</span>Add customer udhaar</button>
+    <button class="action" onclick="openModal('stock')"><span>📦</span>Add stock item</button>
+  </section>
+  <section class="columns">
+    <div class="card"><h2 style="margin-top:0">Recent transactions</h2><div id="transactions"></div></div>
+    <div class="card"><h2 style="margin-top:0">Customer udhaar</h2><div id="credits"></div></div>
+  </section>
+  <section class="card" style="margin-top:14px"><div class="top"><h2 style="margin:0">Stock inventory</h2><button class="btn secondary" onclick="openModal('stock')">＋ Add item</button></div><div id="stock"></div></section>
+  <section class="card" style="margin-top:14px"><h3>Voice entry (demo)</h3><p class="small">If your browser supports speech recognition, tap the microphone and say an example such as “income 500”. Check the details before saving.</p><button onclick="startVoice()">🎙 Start voice entry</button> <span id="voiceStatus" class="small">Voice input is optional.</span></section>
+  <p class="small" style="margin-top:14px">Prototype note: this demo stores entries in this browser on this device using local storage. Figures are sample/demo records and are not connected to a real bank or accounting service.</p>
+</main>
+<footer>Hisaab Saathi · Early prototype for demonstration · Built to simplify small-business record keeping</footer>
+
+<div class="modal" id="modal"><div class="dialog"><div class="dialog-head"><h3 id="modalTitle">Add record</h3><button class="close" onclick="closeModal()">✕</button></div><div id="modalBody"></div></div></div>
+<script>
+const KEY='hisaabSaathiDemoV1';
+let data=JSON.parse(localStorage.getItem(KEY)||'null')||{
+ transactions:[{type:'income',amount:2500,note:'Shop sales',date:new Date().toISOString()},{type:'expense',amount:450,note:'Packaging',date:new Date().toISOString()}],
+ credits:[{name:'Rahul',amount:800,note:'Grocery purchase'},{name:'Asha',amount:350,note:'Household items'}],
+ stock:[{name:'Rice (1 kg)',qty:20},{name:'Cooking oil (1 L)',qty:12},{name:'Sugar (1 kg)',qty:15}]
+};
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function money(n){return '₹'+Number(n||0).toLocaleString('en-IN')}
+function render(){
+ const today=new Date().toDateString();
+ const txToday=data.transactions.filter(t=>new Date(t.date).toDateString()===today);
+ const inc=txToday.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount),0);
+ const exp=txToday.filter(t=>t.type==='expense').reduce((s,t)=>s+Number(t.amount),0);
+ const due=data.credits.reduce((s,c)=>s+Number(c.amount),0);
+ document.getElementById('income').textContent=money(inc);document.getElementById('expenses').textContent=money(exp);
+ document.getElementById('udhaarTotal').textContent=money(due);document.getElementById('balance').textContent=money(inc-exp);
+ document.getElementById('transactions').innerHTML=data.transactions.length?data.transactions.slice().reverse().slice(0,8).map(t=>`<div class="row"><div><b>${esc(t.note||'Transaction')}</b><div class="small">${new Date(t.date).toLocaleString()}</div></div><b class="${t.type==='income'?'green':'red'}">${t.type==='income'?'+':'−'}${money(t.amount)}</b></div>`).join(''):'<div class="empty">No transactions yet.</div>';
+ document.getElementById('credits').innerHTML=data.credits.length?data.credits.map((c,i)=>`<div class="row"><div><b>${esc(c.name)}</b><div class="small">${esc(c.note||'Pending payment')}</div></div><b>${money(c.amount)}</b><button class="btn secondary" onclick="paid(${i})">Paid</button></div>`).join(''):'<div class="empty">No customer dues.</div>';
+ document.getElementById('stock').innerHTML=data.stock.length?data.stock.map((s,i)=>`<div class="row"><div><b>${esc(s.name)}</b></div><span>${s.qty} units</span><button class="btn secondary" onclick="adjust(${i})">Update</button></div>`).join(''):'<div class="empty">No stock items yet.</div>';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function openModal(kind,type){
+ const body=document.getElementById('modalBody');let title='';
+ if(kind==='transaction'){title=type==='income'?'Add income':'Add expense';body.innerHTML=`<label>Amount (₹)</label><input id="amount" type="number" min="1" placeholder="e.g. 500"><label>Description</label><input id="note" placeholder="e.g. Shop sales"><button onclick="addTransaction('${type}')">Save transaction</button>`}
+ if(kind==='credit'){title='Add customer udhaar';body.innerHTML=`<label>Customer name</label><input id="customer" placeholder="Customer name"><label>Amount due (₹)</label><input id="amount" type="number" min="1" placeholder="e.g. 300"><label>Note</label><input id="note" placeholder="e.g. Grocery purchase"><button onclick="addCredit()">Save udhaar</button>`}
+ if(kind==='stock'){title='Add stock item';body.innerHTML=`<label>Product name</label><input id="product" placeholder="e.g. Rice 1 kg"><label>Quantity</label><input id="qty" type="number" min="0" placeholder="e.g. 20"><button onclick="addStock()">Save stock</button>`}
+ document.getElementById('modalTitle').textContent=title;document.getElementById('modal').classList.add('show');
+}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+function val(id){return document.getElementById(id).value.trim()}
+function addTransaction(type){let amount=Number(val('amount'));if(amount<=0)return alert('Enter a valid amount.');data.transactions.push({type,amount,note:val('note')||type,date:new Date().toISOString()});save();closeModal()}
+function addCredit(){let name=val('customer'),amount=Number(val('amount'));if(!name||amount<=0)return alert('Enter a customer name and valid amount.');data.credits.push({name,amount,note:val('note')});save();closeModal()}
+function addStock(){let name=val('product'),qty=Number(val('qty'));if(!name||qty<0||val('qty')==='')return alert('Enter a product and quantity.');let found=data.stock.find(s=>s.name.toLowerCase()===name.toLowerCase());if(found)found.qty+=qty;else data.stock.push({name,qty});save();closeModal()}
+function paid(i){if(confirm('Mark this customer payment as received?')){data.credits.splice(i,1);save()}}
+function adjust(i){let q=prompt('Enter updated quantity for '+data.stock[i].name,data.stock[i].qty);if(q!==null&&q.trim()!==''&&Number(q)>=0){data.stock[i].qty=Number(q);save()}}
+function startVoice(){
+ const status=document.getElementById('voiceStatus');const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){status.textContent='Speech recognition is not supported in this browser. You can still enter records manually.';return}
+ const r=new SR();r.lang='en-IN';r.onstart=()=>status.textContent='Listening…';r.onerror=()=>status.textContent='Could not hear that. Please try again or enter manually.';
+ r.onresult=e=>{let phrase=e.results[0][0].transcript;status.textContent='Heard: “'+phrase+'”';let match=phrase.match(/\d+(\.\d+)?/);if(!match){alert('No amount detected. Please enter the transaction manually.');return}
+ let type=/expense|spent|paid|cost/i.test(phrase)?'expense':'income';openModal('transaction',type);document.getElementById('amount').value=match[0];document.getElementById('note').value=phrase;
+ };r.start();
+}
+render();
+</script>
+</body></html>
